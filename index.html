@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, maximum-scale=1">
+  <title>Traktor Karten</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#1c1c1e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Traktoren">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #1c1c1e;
+  --surface: #2c2c2e;
+  --surface2: #3a3a3c;
+  --border: #48484a;
+  --text: #f2f2f7;
+  --text2: #aeaeb2;
+  --text3: #636366;
+  --ihc: #c0392b;
+  --ihc2: #8b1a13;
+  --porsche: #1e6b1e;
+  --porsche2: #0e4010;
+  --radius: 20px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Header ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px 10px;
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.app-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.filter-bar { display: flex; gap: 6px; }
+.filter-btn {
+  padding: 6px 13px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.filter-btn.f-alle  { background: var(--surface2); color: var(--text); border-color: var(--surface2); }
+.filter-btn.f-ihc   { background: var(--ihc); color: #fff; border-color: var(--ihc); }
+.filter-btn.f-porsche { background: var(--porsche); color: #fff; border-color: var(--porsche); }
+
+/* ── Main ── */
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  gap: 14px;
+  overflow: hidden;
+}
+
+/* ── Karte ── */
+.card {
+  width: min(320px, 88vw);
+  aspect-ratio: 5 / 8;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.65), 0 4px 12px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Karten-Header (Bild) ── */
+.card-top {
+  flex: 0 0 42%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.card-top.ihc    { background: linear-gradient(150deg, var(--ihc) 0%, var(--ihc2) 100%); }
+.card-top.porsche { background: linear-gradient(150deg, var(--porsche) 0%, var(--porsche2) 100%); }
+
+.card-hersteller {
+  position: absolute;
+  top: 11px; left: 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.9);
+}
+.card-serie-label {
+  position: absolute;
+  top: 11px; right: 14px;
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.5px;
+}
+
+.tractor-svg {
+  width: 85%;
+  height: auto;
+  filter: drop-shadow(0 3px 10px rgba(0,0,0,0.25));
+}
+
+/* ── Karten-Body (Daten) ── */
+.card-body {
+  flex: 1;
+  background: var(--surface);
+  padding: 12px 15px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.card-modell {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+.card-baujahr {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: -4px;
+}
+.divider {
+  height: 1px;
+  background: var(--border);
+}
+.stats { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stat-icon { font-size: 13px; width: 18px; text-align: center; flex-shrink: 0; }
+.stat-label { font-size: 11px; color: var(--text3); flex: 1; text-transform: uppercase; letter-spacing: 0.3px; }
+.stat-val { font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.stat-unit { font-size: 10px; color: var(--text2); font-weight: 400; margin-left: 2px; }
+.card-info {
+  font-size: 10.5px;
+  color: var(--text3);
+  line-height: 1.5;
+  margin-top: auto;
+}
+
+/* ── Navigation ── */
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.nav-btn {
+  width: 46px; height: 46px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text2);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-btn:active { opacity: 0.5; }
+.nav-btn.off { opacity: 0.2; pointer-events: none; }
+.counter {
+  font-size: 13px;
+  color: var(--text3);
+  font-variant-numeric: tabular-nums;
+  min-width: 52px;
+  text-align: center;
+}
+
+/* ── Slide-Animation ── */
+@keyframes slideL { from { transform: translateX(24px); opacity: 0.5; } to { transform: translateX(0); opacity: 1; } }
+@keyframes slideR { from { transform: translateX(-24px); opacity: 0.5; } to { transform: translateX(0); opacity: 1; } }
+.anim-l { animation: slideL 0.18s ease-out; }
+.anim-r { animation: slideR 0.18s ease-out; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="app-title">🚜 Traktor Karten</div>
+  <div class="filter-bar">
+    <button class="filter-btn f-alle" onclick="setFilter('alle',this)">Alle</button>
+    <button class="filter-btn" onclick="setFilter('ihc',this)">IHC</button>
+    <button class="filter-btn" onclick="setFilter('porsche',this)">Porsche</button>
+  </div>
+</header>
+
+<main>
+  <div id="card-slot"></div>
+  <div class="nav-row">
+    <button class="nav-btn" id="btn-prev" onclick="nav(-1)">&#8592;</button>
+    <div class="counter" id="counter">–</div>
+    <button class="nav-btn" id="btn-next" onclick="nav(1)">&#8594;</button>
+  </div>
+</main>
+
+<script>
+const T = [
+  // ─── IHC ───────────────────────────────────────────────────────────────
+  { h:'IHC', m:'D-214',         s:'D-Serie',    von:1957, bis:1967, ps:21,  ccm:1868, zyl:2, kg:1100, info:'Früher Zweizylinder aus der D-Serie, robust für kleinere Betriebe.' },
+  { h:'IHC', m:'D-324',         s:'D-Serie',    von:1960, bis:1967, ps:32,  ccm:2802, zyl:3, kg:1500, info:'Dreizylinder-Diesel, verbreitet in der bayerischen Landwirtschaft.' },
+  { h:'IHC', m:'D-439',         s:'D-Serie',    von:1961, bis:1967, ps:43,  ccm:3244, zyl:4, kg:1850, info:'Kräftiger Vierzylinder, Arbeitstier auf mittelgroßen Betrieben.' },
+  { h:'IHC', m:'323',           s:'3er-Serie',  von:1965, bis:1975, ps:33,  ccm:1869, zyl:2, kg:1450, info:'Kompakter Zweizylinder, geschätzt für Wendigkeit und Zuverlässigkeit.' },
+  { h:'IHC', m:'353',           s:'3er-Serie',  von:1965, bis:1976, ps:37,  ccm:2803, zyl:3, kg:1600, info:'Einer der beliebtesten IHC – Dreizylinder, robust und sparsam.' },
+  { h:'IHC', m:'423',           s:'3er-Serie',  von:1968, bis:1977, ps:42,  ccm:2254, zyl:2, kg:1550, info:'Zweizylinder mit 42 PS, typisch für Grünlandbetriebe und Hanglagen.' },
+  { h:'IHC', m:'453',           s:'3er-Serie',  von:1968, bis:1977, ps:45,  ccm:3381, zyl:3, kg:1750, info:'Solider Dreizylinder, ausgewogenes Verhältnis aus Leistung und Gewicht.' },
+  { h:'IHC', m:'523',           s:'3er-Serie',  von:1967, bis:1978, ps:52,  ccm:2803, zyl:3, kg:1800, info:'Vielseitiger Allrounder, beliebt auf mittleren Betrieben.' },
+  { h:'IHC', m:'553',           s:'3er-Serie',  von:1968, bis:1978, ps:55,  ccm:3450, zyl:3, kg:1950, info:'Kraftpaket der 3er-Baureihe, bewährt in Acker- und Grünlandwirtschaft.' },
+  { h:'IHC', m:'624',           s:'3er-Serie',  von:1970, bis:1978, ps:62,  ccm:3760, zyl:4, kg:2200, info:'Vierzylinder für anspruchsvolle Einsätze, erster 4-Zylinder der Serie.' },
+  { h:'IHC', m:'724',           s:'3er-Serie',  von:1970, bis:1979, ps:72,  ccm:4152, zyl:4, kg:2450, info:'Klassiker der 3er-Serie, weit verbreitet und heute beliebter Oldtimer.' },
+  { h:'IHC', m:'824',           s:'3er-Serie',  von:1971, bis:1979, ps:82,  ccm:4560, zyl:4, kg:2700, info:'Kraftvoller Vierzylinder, zuhause mit großen Anbaugeräten.' },
+  { h:'IHC', m:'1024',          s:'3er-Serie',  von:1972, bis:1980, ps:102, ccm:5570, zyl:6, kg:3200, info:'Erster Sechszylinder der 3er-Baureihe – ein mächtiger Schlepper.' },
+  { h:'IHC', m:'1246',          s:'46er-Serie', von:1979, bis:1984, ps:126, ccm:6832, zyl:6, kg:4200, info:'Großer Sechszylinder, Flaggschiff der Übergangsgeneration.' },
+  { h:'IHC', m:'1455',          s:'55er-Serie', von:1981, bis:1985, ps:145, ccm:7406, zyl:6, kg:5200, info:'Letzter großer IHC vor der Übernahme durch Case – kraftvoll und eindrucksvoll.' },
+
+  // ─── PORSCHE ───────────────────────────────────────────────────────────
+  { h:'Porsche', m:'Junior 108',         s:'Junior',   von:1956, bis:1962, ps:14, ccm:826,  zyl:1, kg:760,  info:'Kleinster Porsche-Traktor. Einzylinder-Luftkühlung, ideal für Weinberge und enge Gassen.' },
+  { h:'Porsche', m:'Junior 108 S',       s:'Junior',   von:1959, bis:1963, ps:18, ccm:826,  zyl:1, kg:820,  info:'Stärkere Variante des Junior, gleicher Einzylinder mit mehr Leistung.' },
+  { h:'Porsche', m:'Standard 115',       s:'Standard', von:1950, bis:1955, ps:20, ccm:1072, zyl:1, kg:950,  info:'Einer der ersten Porsche-Diesel. Einzylinder als Universalschlepper.' },
+  { h:'Porsche', m:'Standard 116',       s:'Standard', von:1952, bis:1957, ps:25, ccm:1190, zyl:1, kg:1000, info:'Weiterentwicklung des 115 mit mehr Hubraum und Leistung.' },
+  { h:'Porsche', m:'Standard 217',       s:'Standard', von:1953, bis:1958, ps:28, ccm:1290, zyl:1, kg:1050, info:'Stärkster Einzylinder der Standard-Reihe, robust und langlebig.' },
+  { h:'Porsche', m:'Standard 218',       s:'Standard', von:1955, bis:1963, ps:32, ccm:2145, zyl:2, kg:1250, info:'Erster Zweizylinder der Standard-Reihe, gut ausgewogen für gemischte Einsätze.' },
+  { h:'Porsche', m:'Standard 219',       s:'Standard', von:1956, bis:1963, ps:38, ccm:2525, zyl:2, kg:1350, info:'Stärkste Standard-Ausführung, beliebter Allrounder auf mittleren Betrieben.' },
+  { h:'Porsche', m:'Super 318',          s:'Super',    von:1956, bis:1962, ps:38, ccm:2525, zyl:2, kg:1450, info:'Erster Porsche Super – mehr Ausstattung als der Standard, für anspruchsvollere Betriebe.' },
+  { h:'Porsche', m:'Super 319',          s:'Super',    von:1957, bis:1963, ps:42, ccm:3297, zyl:3, kg:1650, info:'Dreizylinder-Porsche, geschätzt für Laufruhe und Drehmomentstärke.' },
+  { h:'Porsche', m:'Super Export 329',   s:'Super',    von:1958, bis:1963, ps:42, ccm:3297, zyl:3, kg:1700, info:'Export-Version des Super 319, für den internationalen Markt gefertigt.' },
+  { h:'Porsche', m:'Master 419',         s:'Master',   von:1958, bis:1963, ps:50, ccm:4396, zyl:4, kg:2100, info:'Größter und stärkster Porsche-Traktor – Vierzylinder-Diesel für große Betriebe.' },
+];
+
+function svg() {
+  return `<svg class="tractor-svg" viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
+    <rect x="80" y="18" width="11" height="58" rx="4" fill="white" opacity="0.88"/>
+    <ellipse cx="85.5" cy="18" rx="9" ry="5" fill="white" opacity="0.55"/>
+    <path d="M26 90 Q26 80 38 78 L94 74 L94 128 L26 128 Z" fill="white" opacity="0.25"/>
+    <rect x="94" y="70" width="76" height="58" rx="4" fill="white" opacity="0.20"/>
+    <rect x="155" y="40" width="72" height="92" rx="6" fill="white" opacity="0.28"/>
+    <rect x="148" y="40" width="86" height="12" rx="5" fill="white" opacity="0.36"/>
+    <rect x="161" y="54" width="20" height="40" rx="3" fill="white" opacity="0.52"/>
+    <rect x="187" y="54" width="31" height="40" rx="3" fill="white" opacity="0.42"/>
+    <circle cx="197" cy="132" r="48" fill="white" opacity="0.11" stroke="white" stroke-width="11"/>
+    <circle cx="197" cy="132" r="9" fill="white" opacity="0.92"/>
+    <line x1="197" y1="84"  x2="197" y2="180" stroke="white" stroke-width="4.5" opacity="0.62"/>
+    <line x1="149" y1="132" x2="245" y2="132" stroke="white" stroke-width="4.5" opacity="0.62"/>
+    <line x1="163" y1="98"  x2="231" y2="166" stroke="white" stroke-width="4.5" opacity="0.62"/>
+    <line x1="163" y1="166" x2="231" y2="98"  stroke="white" stroke-width="4.5" opacity="0.62"/>
+    <circle cx="50" cy="140" r="28" fill="white" opacity="0.10" stroke="white" stroke-width="8"/>
+    <circle cx="50" cy="140" r="5"  fill="white" opacity="0.92"/>
+    <line x1="50" y1="112" x2="50" y2="168" stroke="white" stroke-width="3.5" opacity="0.58"/>
+    <line x1="22" y1="140" x2="78" y2="140" stroke="white" stroke-width="3.5" opacity="0.58"/>
+  </svg>`;
+}
+
+let filter = 'alle';
+let idx    = 0;
+let liste  = [];
+
+function setFilter(f, btn) {
+  filter = f;
+  idx = 0;
+  document.querySelectorAll('.filter-btn').forEach(b => b.className = 'filter-btn');
+  btn.classList.add('f-' + f);
+  build();
+  render();
+}
+
+function build() {
+  liste = filter === 'alle' ? T : T.filter(t => t.h.toLowerCase() === filter);
+}
+
+function nav(dir) {
+  const n = idx + dir;
+  if (n < 0 || n >= liste.length) return;
+  const anim = dir > 0 ? 'anim-l' : 'anim-r';
+  idx = n;
+  render(anim);
+}
+
+function render(anim) {
+  const slot = document.getElementById('card-slot');
+
+  if (!liste.length) {
+    slot.innerHTML = `<div style="color:var(--text3);font-size:15px;text-align:center;padding:40px">Keine Traktoren</div>`;
+    document.getElementById('counter').textContent = '–';
+    upd();
+    return;
+  }
+
+  const t = liste[idx];
+  const isIHC = t.h === 'IHC';
+  const cls   = isIHC ? 'ihc' : 'porsche';
+
+  slot.innerHTML = `
+<div class="card${anim ? ' ' + anim : ''}">
+  <div class="card-top ${cls}">
+    <span class="card-hersteller">${t.h}</span>
+    <span class="card-serie-label">${t.s}</span>
+    ${svg()}
+  </div>
+  <div class="card-body">
+    <div>
+      <div class="card-modell">${t.m}</div>
+      <div class="card-baujahr">${t.von} – ${t.bis}</div>
+    </div>
+    <div class="divider"></div>
+    <div class="stats">
+      <div class="stat-row">
+        <span class="stat-icon">⚡</span>
+        <span class="stat-label">Leistung</span>
+        <span class="stat-val">${t.ps}<span class="stat-unit"> PS</span></span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-icon">🔧</span>
+        <span class="stat-label">Hubraum</span>
+        <span class="stat-val">${t.ccm.toLocaleString('de-DE')}<span class="stat-unit"> ccm</span></span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-icon">⚙️</span>
+        <span class="stat-label">Zylinder</span>
+        <span class="stat-val">${t.zyl}</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-icon">⚖️</span>
+        <span class="stat-label">Gewicht</span>
+        <span class="stat-val">${t.kg.toLocaleString('de-DE')}<span class="stat-unit"> kg</span></span>
+      </div>
+    </div>
+    <div class="card-info">${t.info}</div>
+  </div>
+</div>`;
+
+  document.getElementById('counter').textContent = `${idx + 1} / ${liste.length}`;
+
+  const card = slot.querySelector('.card');
+  let sx = 0, sy = 0;
+  card.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  card.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 48 && Math.abs(dy) < 36) nav(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  upd();
+}
+
+function upd() {
+  document.getElementById('btn-prev').classList.toggle('off', idx === 0);
+  document.getElementById('btn-next').classList.toggle('off', idx >= liste.length - 1);
+}
+
+build();
+render();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => r.update());
+</script>
+</body>
+</html>
