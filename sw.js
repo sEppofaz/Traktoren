@@ -1,4 +1,4 @@
-const CACHE = 'traktor-v1';
+const CACHE = 'traktor-v2';
 const FILES = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {

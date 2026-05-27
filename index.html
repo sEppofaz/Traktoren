@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes, maximum-scale=5">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1">
   <title>Traktor Karten</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -164,10 +164,10 @@ main {
 .card-body {
   flex: 1;
   background: var(--surface);
-  padding: 12px 15px 10px;
+  padding: 10px 14px 8px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
   min-height: 0;
 }
 .card-modell {
@@ -178,13 +178,13 @@ main {
   line-height: 1.1;
 }
 .divider { height: 1px; background: var(--border); }
-.stats { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.stats { display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .stat-row { display: flex; align-items: center; gap: 8px; }
-.stat-icon { font-size: 13px; width: 18px; text-align: center; flex-shrink: 0; }
-.stat-label { font-size: 12px; color: var(--text3); flex: 1; text-transform: uppercase; letter-spacing: 0.3px; }
-.stat-val { font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.stat-unit { font-size: 10px; color: var(--text2); font-weight: 400; margin-left: 2px; }
-.card-info { font-size: 12px; color: var(--text2); line-height: 1.55; margin-top: auto; }
+.stat-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+.stat-label { font-size: 13px; color: var(--text3); flex: 1; text-transform: uppercase; letter-spacing: 0; }
+.stat-val { font-size: 18px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.stat-unit { font-size: 12px; color: var(--text2); font-weight: 400; margin-left: 2px; }
+.card-info { font-size: 13px; color: var(--text2); line-height: 1.6; margin-top: auto; }
 
 /* ── Navigation ── */
 .nav-row { display: flex; align-items: center; gap: 18px; }
