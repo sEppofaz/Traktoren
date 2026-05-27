@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Traktor Karten</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,12 +15,12 @@
 
 :root {
   --bg: #1c1c1e;
-  --surface: #2c2c2e;
-  --surface2: #3a3a3c;
-  --border: #48484a;
-  --text: #f2f2f7;
-  --text2: #aeaeb2;
-  --text3: #8e8e93;
+  --surface: #3a3a3e;
+  --surface2: #48484c;
+  --border: #5a5a60;
+  --text: #f4f4f8;
+  --text2: #d0d0d8;
+  --text3: #b4b4be;
   --ihc: #c0392b;
   --ihc2: #7b1a13;
   --porsche: #1e6b1e;
@@ -82,8 +82,9 @@ main {
 
 /* ── Karte ── */
 .card {
-  width: min(320px, 88vw);
-  aspect-ratio: 5 / 8;
+  width: min(440px, 98vw);
+  flex: 1;
+  min-height: 0;
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: 0 16px 48px rgba(0,0,0,0.65), 0 4px 12px rgba(0,0,0,0.3);
@@ -95,7 +96,7 @@ main {
 
 /* ── Karten-Header ── */
 .card-top {
-  flex: 0 0 42%;
+  flex: 0 0 210px;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -164,27 +165,29 @@ main {
 .card-body {
   flex: 1;
   background: var(--surface);
-  padding: 10px 14px 8px;
+  padding: 14px 18px 14px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
   min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .card-modell {
-  font-size: 21px;
+  font-size: 26px;
   font-weight: 800;
   color: var(--text);
   letter-spacing: -0.5px;
   line-height: 1.1;
 }
 .divider { height: 1px; background: var(--border); }
-.stats { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-.stat-row { display: flex; align-items: center; gap: 8px; }
-.stat-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
-.stat-label { font-size: 13px; color: var(--text3); flex: 1; text-transform: uppercase; letter-spacing: 0; }
-.stat-val { font-size: 18px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.stat-unit { font-size: 12px; color: var(--text2); font-weight: 400; margin-left: 2px; }
-.card-info { font-size: 13px; color: var(--text2); line-height: 1.6; margin-top: auto; }
+.stats { display: flex; flex-direction: column; gap: 8px; }
+.stat-row { display: flex; align-items: center; gap: 10px; }
+.stat-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+.stat-label { font-size: 14px; color: var(--text3); flex: 1; text-transform: uppercase; letter-spacing: 0.3px; font-weight: 500; }
+.stat-val { font-size: 22px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.stat-unit { font-size: 14px; color: var(--text2); font-weight: 400; margin-left: 2px; }
+.card-info { font-size: 14px; color: var(--text2); line-height: 1.65; border-top: 1px solid var(--border); padding-top: 10px; }
 
 /* ── Navigation ── */
 .nav-row { display: flex; align-items: center; gap: 18px; }
@@ -211,9 +214,52 @@ main {
 @keyframes slideR { from { transform: translateX(-24px); opacity: 0.5; } to { transform: translateX(0); opacity: 1; } }
 .anim-l { animation: slideL 0.18s ease-out; }
 .anim-r { animation: slideR 0.18s ease-out; }
+
+/* ── Pull-to-Refresh ── */
+#ptr {
+  position: fixed; top: -56px; left: 50%; transform: translateX(-50%);
+  background: var(--surface2); border-radius: 20px; padding: 8px 18px;
+  font-size: 13px; font-weight: 600; color: var(--text2);
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.35);
+  transition: top 0.2s ease; z-index: 100; white-space: nowrap;
+}
+#ptr.show { top: calc(env(safe-area-inset-top, 0px) + 10px); }
+.ptr-spin {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--border); border-top-color: #fff;
+  animation: spin 0.7s linear infinite; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Update-Toast ── */
+#update-toast {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 9999; display: flex; align-items: center; gap: 10px;
+  background: #1e1e30; border: 1px solid rgba(244,208,63,0.4);
+  border-radius: 12px; padding: 10px 14px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  animation: toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  white-space: nowrap; max-width: calc(100vw - 32px);
+  font-size: 13px; font-weight: 600; color: var(--text);
+}
+#update-toast button:first-of-type {
+  background: #f4d03f; color: #000; border: none; border-radius: 7px;
+  padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+#update-toast button:last-of-type {
+  background: none; border: none; color: var(--text3);
+  font-size: 14px; cursor: pointer; padding: 2px 4px;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(0.9); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
 </style>
 </head>
 <body>
+
+<div id="ptr"><div class="ptr-spin"></div> Aktualisiere…</div>
 
 <header>
   <div class="app-title">🚜 Traktor Karten</div>
@@ -454,7 +500,68 @@ function upd() {
 build();
 render();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => r.update());
+// ── Pull-to-Refresh ───────────────────────────────────────────────────────────
+const ptrEl = document.getElementById('ptr');
+let _ptrX = 0, _ptrY = 0;
+document.addEventListener('touchstart', e => {
+  _ptrX = e.touches[0].clientX;
+  _ptrY = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  const dy = e.touches[0].clientY - _ptrY;
+  const dx = Math.abs(e.touches[0].clientX - _ptrX);
+  if (dy > 50 && dx < 40) ptrEl.classList.add('show');
+  else ptrEl.classList.remove('show');
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const dy = e.changedTouches[0].clientY - _ptrY;
+  const dx = Math.abs(e.changedTouches[0].clientX - _ptrX);
+  if (dy > 80 && dx < 40) location.reload();
+  ptrEl.classList.remove('show');
+}, { passive: true });
+
+// ── Service Worker & Update-Toast ────────────────────────────────────────────
+let _swReg = null;
+let _reloading = false;
+
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+    .then(reg => {
+      _swReg = reg;
+      reg.update();
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            showUpdateToast();
+          }
+        });
+      });
+    })
+    .catch(() => {});
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && _swReg) _swReg.update();
+  });
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!_reloading) { _reloading = true; location.reload(); }
+  });
+}
+
+function showUpdateToast() {
+  if (document.getElementById('update-toast')) return;
+  const t = document.createElement('div');
+  t.id = 'update-toast';
+  t.innerHTML = `<span>🆕 Neue Version verfügbar</span>
+    <button onclick="if(_swReg?.waiting)_swReg.waiting.postMessage('SKIP_WAITING')">Neu laden</button>
+    <button onclick="this.closest('#update-toast').remove()">✕</button>`;
+  document.body.appendChild(t);
+}
+
+registerSW();
 </script>
 </body>
 </html>
