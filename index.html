@@ -529,7 +529,6 @@ function registerSW() {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
     .then(reg => {
       _swReg = reg;
-      reg.update();
       reg.addEventListener('updatefound', () => {
         const newWorker = reg.installing;
         if (!newWorker) return;
@@ -541,14 +540,6 @@ function registerSW() {
       });
     })
     .catch(() => {});
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && _swReg) _swReg.update();
-  });
-
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!_reloading) { _reloading = true; location.reload(); }
-  });
 }
 
 function showUpdateToast() {
